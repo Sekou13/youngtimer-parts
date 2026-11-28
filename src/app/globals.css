@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================
+   BASE : toutes les pages
+   ========================================================== */
+body{margin:0;font-family:var(--font-body),system-ui,sans-serif;color:#F5F1E8;background:#121212;font-size:16px}
+h1,h2,.logo{font-family:var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:700;margin:0}
+.ref,.price,.stamp,.in{font-family:var(--font-mono),monospace}
+
+/* ==========================================================
+   EN-TÊTE : toutes les pages (layout.js)
+   ========================================================== */
+.hd{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"logo nav btn";align-items:center;gap:16px;padding:14px 32px;border-bottom:3px solid #F5F1E8;background:#121212}
+.logo{grid-area:logo;justify-self:start;white-space:nowrap;font-size:26px;display:flex;align-items:center;gap:10px;text-decoration:none;color:#F5F1E8}
+.logo:before{content:"";width:14px;height:14px;background:#C8102E;border:2px solid #F5F1E8;border-radius:4px}
+.nav{grid-area:nav;display:flex;gap:24px;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.nav a{color:#F5F1E8;text-decoration:none}
+.hd-btn{grid-area:btn;justify-self:end;white-space:nowrap}
+
+/* ==========================================================
+   MISE EN PAGE GÉNÉRALE : toutes les pages
+   ========================================================== */
+.wrap{max-width:1680px;margin:0 auto;padding:32px 48px;display:flex;flex-direction:column;gap:32px}
+.muted{color:#B8B8B8;font-size:14px}
+.back{color:#B8B8B8;text-decoration:none;font:600 15px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.back:hover{color:#F5F1E8}
+
+/* ==========================================================
+   BOUTONS : toutes les pages
+   .btn = rouge (action principale), .btn2 = gris (action secondaire)
+   ========================================================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#C8102E;color:#fff;border:2px solid #F5F1E8;border-radius:12px;padding:12px 20px;font:700 15px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.06em;min-height:44px;box-shadow:3px 3px 0 #4A4A4A;cursor:pointer;text-decoration:none}
+.btn2{display:inline-flex;align-items:center;justify-content:center;background:#B8B8B8;color:#121212;border:2px solid #F5F1E8;border-radius:12px;padding:12px 20px;font:700 15px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.06em;min-height:44px;box-shadow:3px 3px 0 #4A4A4A;cursor:pointer}
+
+/* ==========================================================
+   CHAMPS DE FORMULAIRE : Accueil (recherche), Annonces (filtres, tri)
+   ========================================================== */
+.in{border:2px solid #B8B8B8;border-radius:12px;padding:12px;min-height:44px;box-sizing:border-box;font-size:15px;background:#1C1C1C;color:#F5F1E8;flex:1;min-width:0}
+select.in,.side .in{width:100%;flex:none}
+.lb{font:600 13px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.08em;display:flex;flex-direction:column;gap:6px}
+
+/* ==========================================================
+   CARTES D'ANNONCES : Accueil, Annonces, Profil vendeur
+   ========================================================== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{background:#1C1C1C;border:2px solid #B8B8B8;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+a.card{text-decoration:none;color:inherit}
+a.card:hover{border-color:#F5F1E8}
+.ref{font-size:12px;display:flex;justify-content:space-between;border-bottom:1px dashed #6B6B6B;padding-bottom:6px;color:#B8B8B8}
+.ph{background:repeating-linear-gradient(135deg,#202020 0 8px,#292929 8px 16px);color:#B8B8B8;display:flex;align-items:center;justify-content:center;font:13px var(--font-mono),monospace;border:1px solid #4A4A4A;border-radius:12px}
+.price{font-weight:600;font-size:18px}
+.stamp{align-self:flex-start;background:#C8102E;color:#fff;border:1px solid #F5F1E8;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;text-transform:uppercase}
+
+/* ==========================================================
+   PAGE ACCUEIL : pastilles des marques
+   ========================================================== */
+.chip{border:2px solid #B8B8B8;border-radius:999px;padding:6px 14px;font:600 15px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.05em;background:#1C1C1C}
+
+/* ==========================================================
+   PAGE ANNONCES : colonne de filtres + liste
+   ========================================================== */
+.list{display:flex;gap:32px;align-items:flex-start}
+.side{width:260px;flex-shrink:0;padding:20px;gap:16px}
+
+/* ==========================================================
+   PAGE FICHE D'UNE ANNONCE : photos à gauche, infos à droite
+   ========================================================== */
+.detail{display:flex;gap:32px;align-items:flex-start}
+.detail-main{flex:2;min-width:0;display:flex;flex-direction:column;gap:12px}
+.detail-side{flex:1;min-width:0;padding:24px;gap:14px}
+.thumbs{display:flex;gap:12px}
+
+/* ==========================================================
+   AVATAR ET BARRE VENDEUR : Fiche d'une annonce et Profil vendeur
+   ========================================================== */
+.avatar{width:48px;height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#C8102E;color:#fff;border:2px solid #F5F1E8;border-radius:50%;font:700 22px var(--font-title),sans-serif;text-transform:uppercase}
+.seller-bar{display:flex;align-items:center;gap:14px;margin-top:6px;padding:14px;background:#121212;border:2px solid #F04A60;border-radius:14px;text-decoration:none;color:inherit}
+.seller-bar:hover{background:#262626}
+.seller-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.seller-name{font:700 24px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#F04A60;line-height:1.1}
+.seller-rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.seller-go{font:600 14px var(--font-title),sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#B8B8B8;white-space:nowrap}
+.seller-bar:hover .seller-go{color:#F5F1E8}
+
+/* ==========================================================
+   PAGE PROFIL DU VENDEUR : en-tête du profil + avis
+   ========================================================== */
+.profile{flex-direction:row;align-items:center;gap:20px;padding:24px}
+.profile-info{display:flex;flex-direction:column;gap:8px;min-width:0}
+.avatar-lg{width:72px;height:72px;font-size:32px}
+.reviews{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.review{gap:10px}
+.review-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* ==========================================================
+   MOBILE : tablette (Annonces et Fiche passent en une colonne)
+   ========================================================== */
+@media (max-width: 800px) {
+  .list{flex-direction:column;align-items:stretch}
+  .side{width:auto}
+  .detail{flex-direction:column;align-items:stretch}
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ==========================================================
+   MOBILE : téléphone (en-tête, marges, profil vendeur)
+   ========================================================== */
+@media (max-width: 640px) {
+  .hd{grid-template-columns:1fr auto;grid-template-areas:"logo btn" "nav nav";gap:12px;padding:12px 16px}
+  .logo{font-size:20px}
+  .nav{justify-content:space-between;gap:12px}
+  .hide-sm{display:none}
+  .hd-btn{padding:10px 14px}
+  .wrap{padding:20px 16px}
+  .profile{flex-direction:column;align-items:flex-start}
+  .reviews{grid-template-columns:1fr}
 }
