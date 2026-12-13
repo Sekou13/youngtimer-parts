@@ -1,5 +1,6 @@
 import { Barlow, Barlow_Condensed, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import AuthNav from "../components/AuthNav";
 
 const body = Barlow({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-body" });
 const title = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-title" });
@@ -17,11 +18,11 @@ export default function RootLayout({ children }) {
         <header className="hd">
           <a href="/" className="logo">Youngtimer Parts</a>
           <nav className="nav">
-            <a href="annonces">Annonces</a>
+            <a href="/annonces">Annonces</a>
             <a href="#">Forum</a>
-            <a href="#">Connexion</a>
+            <AuthNav />
           </nav>
-          <a href="#" className="btn hd-btn">
+          <a href="/publier" className="btn hd-btn">
             Publier<span className="hide-sm">&nbsp;une annonce</span>
           </a>
         </header>
@@ -29,4 +30,4 @@ export default function RootLayout({ children }) {
       </body>
     </html>
   );
-} 
+}
