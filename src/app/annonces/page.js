@@ -1,16 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { listings, brands, states } from "../../data/listings";
+import { brands, states } from "../../data/listings";
+import { getListings } from "../../lib/listings";
+import CardPhoto from "../../components/CardPhoto";
 
 export default function Annonces() {
+  const [all, setAll] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
   const [brand, setBrand] = useState("");
   const [state, setState] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("recent");
 
-  const results = listings
+  useEffect(() => {
+    getListings().then(({ listings, error }) => {
+      setAll(listings);
+      setLoadError(error);
+      setLoading(false);
+    });
+  }, []);
+
+  const results = all
     .filter((l) => {
       if (brand && l.brand !== brand) return false;
       if (state && l.state !== state) return false;
@@ -74,7 +88,7 @@ export default function Annonces() {
         <section style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
             <h1 style={{ fontSize: "clamp(28px, 6vw, 40px)" }}>
-              {results.length} annonce{results.length > 1 ? "s" : ""}
+              {loading ? "Chargement…" : `${results.length} annonce${results.length > 1 ? "s" : ""}`}
             </h1>
             <label className="lb" style={{ minWidth: 200 }}>
               Trier par
@@ -86,14 +100,22 @@ export default function Annonces() {
             </label>
           </div>
 
-          {results.length === 0 ? (
-            <p className="muted">Aucune annonce ne correspond à ces filtres.</p>
+          {loadError && <p style={{ color: "#FF4D5E", fontWeight: 600 }}>Erreur : {loadError}</p>}
+
+          {!loading && !loadError && results.length === 0 ? (
+            <p className="muted" style={{ fontSize: 16 }}>
+              {all.length === 0 ? (
+                <>Aucune annonce pour l'instant. <Link href="/publier" style={{ color: "#F5F1E8" }}>Publie la première</Link>.</>
+              ) : (
+                "Aucune annonce ne correspond à ces filtres."
+              )}
+            </p>
           ) : (
             <div className="grid">
               {results.map((l) => (
                 <Link className="card" href={`/annonces/${l.id}`} key={l.id}>
                   <div className="ref"><span>RÉF. {l.ref}</span><span>{l.car}</span></div>
-                  <div className="ph" style={{ height: 140 }}>Photo</div>
+                  <CardPhoto src={l.photos[0]} alt={l.title} />
                   <span style={{ fontWeight: 600 }}>{l.title}</span>
                   <span className="price">{l.price} €</span>
                   <span className="stamp">État : {l.state}</span>

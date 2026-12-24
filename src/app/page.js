@@ -1,13 +1,13 @@
-const brands = ["Peugeot", "Renault", "BMW", "Mercedes", "Volkswagen", "Citroën"];
+import Link from "next/link";
+import { brands } from "../data/listings";
+import { getListings } from "../lib/listings";
+import CardPhoto from "../components/CardPhoto";
 
-const listings = [
-  { id: 1, ref: "0001", car: "Peugeot 205 GTI", title: "Phare avant droit", price: 85, state: "Bon", city: "Marseille, FR" },
-  { id: 2, ref: "0002", car: "BMW E30", title: "Volant sport d'origine", price: 190, state: "Très bon", city: "Lyon, FR" },
-  { id: 3, ref: "0003", car: "Renault 5 Turbo", title: "Compteur complet", price: 240, state: "Correct", city: "Liège, BE" },
-  { id: 4, ref: "0004", car: "Mercedes 190E", title: "Rétroviseur gauche", price: 70, state: "Bon", city: "Genève, CH" },
-];
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const { listings: latest, error } = await getListings({ limit: 4 });
+
   return (
     <main className="wrap">
       <section style={{ display: "flex", flexDirection: "column", gap: 16, padding: "40px 0" }}>
@@ -32,18 +32,27 @@ export default function Home() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <h2 style={{ fontSize: 26 }}>Dernières annonces</h2>
-        <div className="grid">
-          {listings.map((l) => (
-            <article className="card" key={l.id}>
-              <div className="ref"><span>RÉF. {l.ref}</span><span>{l.car}</span></div>
-              <div className="ph" style={{ height: 140 }}>Photo</div>
-              <span style={{ fontWeight: 600 }}>{l.title}</span>
-              <span className="price">{l.price} €</span>
-              <span className="stamp">État : {l.state}</span>
-              <span className="muted">{l.city}</span>
-            </article>
-          ))}
-        </div>
+
+        {error && <p style={{ color: "#FF4D5E", fontWeight: 600 }}>Erreur : {error}</p>}
+
+        {!error && latest.length === 0 ? (
+          <p className="muted" style={{ fontSize: 16 }}>
+            Aucune annonce pour l'instant. <Link href="/publier" style={{ color: "#F5F1E8" }}>Publie la première</Link>.
+          </p>
+        ) : (
+          <div className="grid">
+            {latest.map((l) => (
+              <Link className="card" href={`/annonces/${l.id}`} key={l.id}>
+                <div className="ref"><span>RÉF. {l.ref}</span><span>{l.car}</span></div>
+                <CardPhoto src={l.photos[0]} alt={l.title} />
+                <span style={{ fontWeight: 600 }}>{l.title}</span>
+                <span className="price">{l.price} €</span>
+                <span className="stamp">État : {l.state}</span>
+                <span className="muted">{l.city}</span>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );

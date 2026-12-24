@@ -1,16 +1,26 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { listings } from "../../../data/listings";
-import { getSeller, fmt } from "../../../data/sellers";
+import { getListing } from "../../../lib/listings";
+import { supabase } from "../../../lib/supabase";
+import { fmt } from "../../../data/sellers";
 import Stars from "../../../components/Stars";
+import CardPhoto from "../../../components/CardPhoto";
+
+export const dynamic = "force-dynamic";
 
 export default async function Fiche({ params }) {
   const { id } = await params;
-  const l = listings.find((x) => String(x.id) === id);
+  const l = await getListing(id);
 
   if (!l) notFound();
 
-  const seller = getSeller(l.seller);
+  const { data: reviews } = await supabase
+    .from("reviews")
+    .select("rating")
+    .eq("seller_id", l.sellerId);
+
+  const count = reviews ? reviews.length : 0;
+  const average = count ? reviews.reduce((t, r) => t + r.rating, 0) / count : 0;
 
   return (
     <main className="wrap">
@@ -18,14 +28,20 @@ export default async function Fiche({ params }) {
 
       <div className="detail">
         <div className="detail-main">
-          <div className="ph" style={{ height: 420 }}>Photo principale</div>
-          <div className="thumbs">
-            <div className="ph" style={{ flex: 1, height: 90 }}>Photo 2</div>
-            <div className="ph" style={{ flex: 1, height: 90 }}>Photo 3</div>
-            <div className="ph" style={{ flex: 1, height: 90 }}>Photo 4</div>
-          </div>
+          <CardPhoto src={l.photos[0]} alt={l.title} height={420} />
+          {l.photos.length > 1 && (
+            <div className="thumbs">
+              {l.photos.slice(1, 4).map((p, i) => (
+                <div key={p} style={{ flex: 1 }}>
+                  <CardPhoto src={p} alt={`${l.title}, photo ${i + 2}`} height={90} />
+                </div>
+              ))}
+            </div>
+          )}
           <h2 style={{ fontSize: 26, marginTop: 16 }}>Description</h2>
-          <p className="muted" style={{ fontSize: 16, margin: 0, lineHeight: 1.6 }}>{l.description}</p>
+          <p className="muted" style={{ fontSize: 16, margin: 0, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+            {l.description}
+          </p>
         </div>
 
         <aside className="card detail-side">
@@ -38,14 +54,14 @@ export default async function Fiche({ params }) {
           <button className="btn">Contacter le vendeur</button>
           <button className="btn2">Ajouter aux favoris</button>
 
-          <Link href={`/vendeurs/${l.seller}`} className="seller-bar">
+          <Link href={`/vendeurs/${encodeURIComponent(l.seller)}`} className="seller-bar">
             <span className="avatar">{l.seller[0]}</span>
             <span className="seller-info">
               <span className="seller-name">{l.seller}</span>
-              {seller.count > 0 ? (
+              {count > 0 ? (
                 <span className="seller-rate">
-                  <Stars value={seller.average} size={16} />
-                  <span>{fmt(seller.average)} ({seller.count} avis)</span>
+                  <Stars value={average} size={16} />
+                  <span>{fmt(average)} ({count} avis)</span>
                 </span>
               ) : (
                 <span className="muted">Aucun avis pour l'instant</span>

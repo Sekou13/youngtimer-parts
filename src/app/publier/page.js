@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { brands, states } from "../../data/listings";
+import { supabase } from "../../lib/supabase";
 
 const MAX_PHOTOS = 6;
 const MAX_MB = 5;
+const BUCKET = "listing-photos";
+const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const empty = {
   title: "",
@@ -57,10 +60,21 @@ function PlusIcon({ size = 40 }) {
 }
 
 export default function Publier() {
+  const [user, setUser] = useState(undefined);
   const [form, setForm] = useState(empty);
   const [photos, setPhotos] = useState([]);
   const [errors, setErrors] = useState({});
-  const [done, setDone] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [publishedId, setPublishedId] = useState(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   const errorCount = Object.values(errors).filter(Boolean).length;
   const bad = (name) => (errors[name] ? "true" : "false");
@@ -76,8 +90,8 @@ export default function Publier() {
     const problems = [];
 
     for (const file of chosen) {
-      if (!file.type.startsWith("image/")) {
-        problems.push(`« ${file.name} » n'est pas une image.`);
+      if (!EXT[file.type]) {
+        problems.push(`« ${file.name} » : formats acceptés JPG, PNG ou WebP.`);
       } else if (file.size > MAX_MB * 1024 * 1024) {
         problems.push(`« ${file.name} » dépasse ${MAX_MB} Mo.`);
       } else if (next.length >= MAX_PHOTOS) {
@@ -111,12 +125,60 @@ export default function Publier() {
     return e;
   }
 
-  function submit(ev) {
+  async function submit(ev) {
     ev.preventDefault();
+    setFormError("");
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length > 0) return;
-    setDone(true);
+
+    setLoading(true);
+
+    const paths = [];
+    const urls = [];
+
+    for (let i = 0; i < photos.length; i++) {
+      const file = photos[i].file;
+      const path = `${user.id}/${Date.now()}-${i}.${EXT[file.type]}`;
+      const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+
+      if (error) {
+        if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
+        setFormError("L'envoi d'une photo a échoué : " + error.message);
+        setLoading(false);
+        return;
+      }
+
+      paths.push(path);
+      urls.push(supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+    }
+
+    const { data, error } = await supabase
+      .from("listings")
+      .insert({
+        seller_id: user.id,
+        title: form.title.trim(),
+        description: form.description.trim(),
+        brand: form.brand,
+        model: form.model.trim(),
+        years: form.years.trim(),
+        price: Number(form.price),
+        state: form.state,
+        city: form.city.trim(),
+        photos: urls,
+      })
+      .select("id")
+      .single();
+
+    if (error) {
+      await supabase.storage.from(BUCKET).remove(paths);
+      setFormError("L'annonce n'a pas pu être enregistrée : " + error.message);
+      setLoading(false);
+      return;
+    }
+
+    setPublishedId(data.id);
+    setLoading(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -124,24 +186,48 @@ export default function Publier() {
     setForm(empty);
     setPhotos([]);
     setErrors({});
-    setDone(false);
+    setFormError("");
+    setPublishedId(null);
   }
 
   const fileInput = (
-    <input type="file" accept="image/*" multiple className="sr-only" onChange={addPhotos} />
+    <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={addPhotos} />
   );
 
-  if (done) {
+  if (user === undefined) {
+    return (
+      <main className="wrap">
+        <p className="muted">Chargement…</p>
+      </main>
+    );
+  }
+
+  if (!user) {
     return (
       <main className="wrap">
         <style>{css}</style>
         <section className="card form-page" style={{ padding: 28, gap: 16 }}>
-          <h1 style={{ fontSize: "clamp(28px, 5vw, 40px)" }}>Annonce prête</h1>
-          <p style={{ margin: 0, lineHeight: 1.6 }}>
-            « {form.title} » à {form.price} € est bien remplie.
+          <h1 style={{ fontSize: "clamp(28px, 5vw, 40px)" }}>Connecte-toi pour publier</h1>
+          <p className="muted" style={{ margin: 0, fontSize: 16 }}>
+            Il faut un compte pour publier une annonce.
           </p>
-          <p className="muted" style={{ margin: 0 }}>
-            C'est un test : l'annonce n'est pas encore enregistrée. Elle le sera quand la base de données sera branchée.
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <Link href="/connexion" className="btn">Se connecter</Link>
+            <Link href="/inscription" className="btn2">Créer un compte</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (publishedId) {
+    return (
+      <main className="wrap">
+        <style>{css}</style>
+        <section className="card form-page" style={{ padding: 28, gap: 16 }}>
+          <h1 style={{ fontSize: "clamp(28px, 5vw, 40px)" }}>Annonce publiée</h1>
+          <p style={{ margin: 0, lineHeight: 1.6 }}>
+            « {form.title} » à {form.price} € est enregistrée.
           </p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button className="btn" onClick={again}>Publier une autre annonce</button>
@@ -166,7 +252,7 @@ export default function Publier() {
               {fileInput}
               <PlusIcon size={44} />
               <span className="dz-title">Ajouter des photos</span>
-              <span className="muted">JPG ou PNG, {MAX_MB} Mo maximum par photo</span>
+              <span className="muted">JPG, PNG ou WebP, {MAX_MB} Mo maximum par photo</span>
             </label>
           ) : (
             <div className="photos">
@@ -267,8 +353,12 @@ export default function Publier() {
           </div>
         )}
 
+        {formError && <div className="form-alert" role="alert">{formError}</div>}
+
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <button type="submit" className="btn">Publier</button>
+          <button type="submit" className="btn" disabled={loading}>
+            {loading ? "Publication…" : "Publier"}
+          </button>
           <Link href="/annonces" className="btn2">Annuler</Link>
         </div>
       </form>
