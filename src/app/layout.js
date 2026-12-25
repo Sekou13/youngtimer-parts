@@ -26,7 +26,15 @@ export default function RootLayout({ children }) {
             Publier<span className="hide-sm">&nbsp;une annonce</span>
           </a>
         </header>
-        {children}
+                {children}
+        <footer className="ft">
+          <span>© 2026 Youngtimer Parts</span>
+          <nav aria-label="Informations légales">
+            <a href="/mentions-legales">Mentions légales</a>
+            <a href="/confidentialite">Confidentialité</a>
+            <a href="/cgu">Conditions d'utilisation</a>
+          </nav>
+        </footer>
       </body>
     </html>
   );

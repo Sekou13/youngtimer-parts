@@ -5,6 +5,7 @@ import { supabase } from "../../../lib/supabase";
 import { fmt } from "../../../data/sellers";
 import Stars from "../../../components/Stars";
 import CardPhoto from "../../../components/CardPhoto";
+import ContactButton from "../../../components/ContactButton";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export default async function Fiche({ params }) {
           <span className="stamp">État : {l.state}</span>
           <span className="muted">Compatible : {l.car} ({l.years})</span>
           <span className="muted">Localisation : {l.city}</span>
-          <button className="btn">Contacter le vendeur</button>
+          <ContactButton listingId={l.id} sellerId={l.sellerId} />
           <button className="btn2">Ajouter aux favoris</button>
 
           <Link href={`/vendeurs/${encodeURIComponent(l.seller)}`} className="seller-bar">

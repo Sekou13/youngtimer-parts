@@ -167,7 +167,10 @@ export default function AuthForm({ mode }) {
         <div>
           <label className="lb consent">
             <input type="checkbox" checked={form.consent} onChange={(e) => setField("consent", e.target.checked)} />
-            <span>J'accepte les conditions d'utilisation et la politique de confidentialité.</span>
+            <span>
+            J'accepte les <Link href="/cgu" style={{ color: "#F5F1E8" }}>conditions d'utilisation</Link> et la{" "}
+            <Link href="/confidentialite" style={{ color: "#F5F1E8" }}>politique de confidentialité</Link>.
+          </span>
           </label>
           {errors.consent && <p className="field-error" role="alert">{errors.consent}</p>}
         </div>

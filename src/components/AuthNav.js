@@ -35,7 +35,9 @@ export default function AuthNav() {
 
   return (
     <>
-      <span style={{ color: "#F04A60" }}>{username}</span>
+      <Link href="/mes-annonces">Mes annonces</Link>
+      <Link href="/messages">Messages</Link>
+      <Link href="/mon-compte" style={{ color: "#F04A60" }}>{username}</Link>
       <button
         onClick={() => supabase.auth.signOut()}
         style={{
